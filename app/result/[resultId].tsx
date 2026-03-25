@@ -9,16 +9,19 @@ import {
   Share,
   Alert,
   Animated,
+  Linking,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { getDiagnosisById, DiagnosisRecord } from '../../lib/storage';
 import { CHARACTER_TYPES } from '../../constants/characterTypes';
+import { JobType, getJobTypeByCharacterId, getTodayHint } from '../../constants/jobTypes';
 import { CharacterReveal } from '../../components/CharacterReveal';
 import { AdBanner } from '../../components/AdBanner';
 import { COLORS } from '../../constants/colors';
 import { haptic } from '../../lib/haptics';
 import { updateStreakAsync } from '../../lib/storage';
 import { scheduleDiagnosisReminder } from '../../lib/notifications';
+import { scheduleDailyJobHintNotification } from '../../lib/jobNotifications';
 
 export default function ResultScreen() {
   const { resultId } = useLocalSearchParams<{ resultId: string }>();
@@ -26,6 +29,7 @@ export default function ResultScreen() {
   const [record, setRecord] = useState<DiagnosisRecord | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const [streakDays, setStreakDays] = useState(0);
+  const [jobType, setJobType] = useState<JobType | null>(null);
   const contentFadeAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -33,6 +37,13 @@ export default function ResultScreen() {
     (async () => {
       const r = await getDiagnosisById(resultId as string);
       setRecord(r);
+
+      if (r) {
+        const jt = getJobTypeByCharacterId(r.characterId);
+        setJobType(jt);
+        // デイリーヒント通知をスケジュール登録（権限確認込み）
+        await scheduleDailyJobHintNotification(r.characterId);
+      }
 
       const streak = await updateStreakAsync();
       setStreakDays(streak);
@@ -65,6 +76,20 @@ export default function ResultScreen() {
     }
   };
 
+  const handleShareX = async () => {
+    if (!record || !jobType) return;
+    await haptic.share();
+    const text = encodeURIComponent(
+      `私の職場キャラは「${record.characterName}（${jobType.name}）」でした！\n${record.catchphrase}\n強み: ${jobType.strengths.join(' / ')}\n\n#オシゴトキャラ診断 #職場診断`
+    );
+    const url = `https://twitter.com/intent/tweet?text=${text}`;
+    try {
+      await Linking.openURL(url);
+    } catch (e) {
+      console.warn('[ShareX] failed:', e);
+    }
+  };
+
   const handleShareCard = () => {
     if (!record) return;
     haptic.share();
@@ -91,6 +116,8 @@ export default function ResultScreen() {
   }
 
   const characterType = CHARACTER_TYPES.find(c => c.id === record.characterId) ?? CHARACTER_TYPES[0];
+  const resolvedJobType = jobType ?? getJobTypeByCharacterId(record.characterId);
+  const { hint: todayHint, dayLabel } = getTodayHint(resolvedJobType);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: COLORS.bgDark }]}>
@@ -153,6 +180,56 @@ export default function ResultScreen() {
             ))}
           </View>
 
+          {/* Job Type Card: 日本職場特化タイプ */}
+          <View style={styles.jobTypeCard}>
+            <View style={styles.jobTypeHeader}>
+              <View style={[styles.jobTypeBadge, { backgroundColor: resolvedJobType.color + '22', borderColor: resolvedJobType.color }]}>
+                <Text style={[styles.jobTypeBadgeText, { color: resolvedJobType.color }]}>職場タイプ</Text>
+              </View>
+              <Text style={[styles.jobTypeName, { color: resolvedJobType.color }]}>{resolvedJobType.name}</Text>
+            </View>
+            <Text style={styles.jobTypeWorkStyle}>{resolvedJobType.workStyle}</Text>
+
+            {/* 強み */}
+            <View style={styles.jobTypeSection}>
+              <Text style={styles.jobTypeSectionLabel}>強み</Text>
+              <View style={styles.jobTypeTagRow}>
+                {resolvedJobType.strengths.map((s, i) => (
+                  <View key={i} style={[styles.strengthTag, { backgroundColor: resolvedJobType.color + '22', borderColor: resolvedJobType.color + '66' }]}>
+                    <Text style={[styles.strengthTagText, { color: resolvedJobType.color }]}>{s}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            {/* 弱点 */}
+            <View style={styles.jobTypeSection}>
+              <Text style={styles.jobTypeSectionLabel}>弱点</Text>
+              <View style={styles.jobTypeTagRow}>
+                {resolvedJobType.weaknesses.map((w, i) => (
+                  <View key={i} style={styles.weaknessTag}>
+                    <Text style={styles.weaknessTagText}>{w}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          </View>
+
+          {/* Daily Hint Card: 今日のヒント */}
+          <View style={styles.dailyHintCard}>
+            <View style={styles.dailyHintHeader}>
+              <View style={styles.dailyHintIconBg}>
+                <View style={styles.dailyHintIconInner} />
+              </View>
+              <View style={styles.dailyHintTitleBlock}>
+                <Text style={styles.dailyHintLabel}>{dayLabel}のヒント</Text>
+                <Text style={styles.dailyHintSubLabel}>{resolvedJobType.name}向け</Text>
+              </View>
+            </View>
+            <Text style={styles.dailyHintText}>{todayHint}</Text>
+            <Text style={styles.dailyHintFooter}>毎週月・木に通知でお届けします</Text>
+          </View>
+
           {/* Detail Report Gate */}
           <View style={styles.reportGateCard}>
             <Text style={styles.reportGateTitle}>詳細レポートを見る</Text>
@@ -184,6 +261,24 @@ export default function ResultScreen() {
           {/* Share buttons */}
           <View style={styles.shareSection}>
             <Text style={styles.sectionTitle}>シェアして職場を盛り上げよう</Text>
+
+            {/* X（旧Twitter）投稿ボタン */}
+            <TouchableOpacity
+              style={styles.shareXButton}
+              onPress={handleShareX}
+              accessibilityRole="button"
+              accessibilityLabel="Xに診断結果を投稿する"
+              accessibilityHint="Xアプリまたはブラウザが開き、投稿テキストが自動入力されます"
+              activeOpacity={0.85}
+            >
+              <View style={styles.shareXIconWrapper}>
+                {/* X ロゴ（SVGパス相当をViewで近似） */}
+                <View style={styles.shareXIconLine1} />
+                <View style={styles.shareXIconLine2} />
+              </View>
+              <Text style={styles.shareXButtonText}>Xに結果を投稿する</Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               style={styles.shareCardButton}
               onPress={handleShareCard}
@@ -202,7 +297,7 @@ export default function ResultScreen() {
               accessibilityLabel="テキストで診断結果をシェアする"
               activeOpacity={0.85}
             >
-              <Text style={styles.shareTextButtonText}>テキストでシェアする</Text>
+              <Text style={styles.shareTextButtonText}>その他のアプリでシェアする</Text>
             </TouchableOpacity>
           </View>
 
@@ -557,5 +652,178 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderColor: COLORS.textSecondary,
     transform: [{ rotate: '45deg' }],
+  },
+
+  // --- Job Type Card ---
+  jobTypeCard: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    backgroundColor: COLORS.glassBackground,
+    borderWidth: 1,
+    borderColor: COLORS.glassBorder,
+    borderRadius: 20,
+    padding: 20,
+    gap: 14,
+  },
+  jobTypeHeader: {
+    gap: 6,
+  },
+  jobTypeBadge: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    minHeight: 28,
+    justifyContent: 'center',
+  },
+  jobTypeBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+  },
+  jobTypeName: {
+    fontSize: 26,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+  },
+  jobTypeWorkStyle: {
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    lineHeight: 22,
+  },
+  jobTypeSection: {
+    gap: 8,
+  },
+  jobTypeSectionLabel: {
+    color: COLORS.textMuted,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  },
+  jobTypeTagRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  strengthTag: {
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    minHeight: 32,
+    justifyContent: 'center',
+  },
+  strengthTagText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  weaknessTag: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    minHeight: 32,
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  weaknessTagText: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
+  },
+
+  // --- Daily Hint Card ---
+  dailyHintCard: {
+    marginHorizontal: 20,
+    marginBottom: 16,
+    backgroundColor: 'rgba(45,212,191,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(45,212,191,0.3)',
+    borderRadius: 20,
+    padding: 20,
+    gap: 12,
+  },
+  dailyHintHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  dailyHintIconBg: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(45,212,191,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dailyHintIconInner: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2.5,
+    borderColor: '#2DD4BF',
+  },
+  dailyHintTitleBlock: {
+    gap: 2,
+  },
+  dailyHintLabel: {
+    color: '#2DD4BF',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  dailyHintSubLabel: {
+    color: 'rgba(45,212,191,0.7)',
+    fontSize: 12,
+  },
+  dailyHintText: {
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    lineHeight: 23,
+  },
+  dailyHintFooter: {
+    color: 'rgba(45,212,191,0.5)',
+    fontSize: 11,
+  },
+
+  // --- X Share Button ---
+  shareXButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    backgroundColor: '#000000',
+    borderRadius: 16,
+    height: 56,
+    minHeight: 56,
+  },
+  shareXIconWrapper: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  shareXIconLine1: {
+    position: 'absolute',
+    width: 20,
+    height: 2,
+    backgroundColor: 'white',
+    borderRadius: 1,
+    transform: [{ rotate: '45deg' }],
+  },
+  shareXIconLine2: {
+    position: 'absolute',
+    width: 20,
+    height: 2,
+    backgroundColor: 'white',
+    borderRadius: 1,
+    transform: [{ rotate: '-45deg' }],
+  },
+  shareXButtonText: {
+    color: 'white',
+    fontSize: 15,
+    fontWeight: '700',
   },
 });
