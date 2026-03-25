@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Background circle -->
+  <circle cx="100" cy="100" r="95" fill="#1E3A5F" opacity="0.3"/>
+  <!-- Body: suit -->
+  <rect x="60" y="110" width="80" height="70" rx="8" fill="#2563EB"/>
+  <!-- Tie -->
+  <polygon points="100,112 93,130 100,145 107,130" fill="#1E3A5F"/>
+  <!-- Head -->
+  <circle cx="100" cy="80" r="30" fill="#F3D9B1"/>
+  <!-- Hair -->
+  <path d="M72,72 Q100,50 128,72 Q128,60 100,55 Q72,60 72,72Z" fill="#1F2937"/>
+  <!-- Eyes -->
+  <circle cx="90" cy="78" r="4" fill="#1F2937"/>
+  <circle cx="110" cy="78" r="4" fill="#1F2937"/>
+  <circle cx="91" cy="77" r="1.5" fill="white"/>
+  <circle cx="111" cy="77" r="1.5" fill="white"/>
+  <!-- Eyebrows: determined -->
+  <path d="M84,70 L96,68" stroke="#1F2937" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M104,68 L116,70" stroke="#1F2937" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Mouth: confident smile -->
+  <path d="M91,90 Q100,98 109,90" stroke="#C87941" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Arms crossed -->
+  <path d="M60,130 Q50,120 55,140 Q65,135 80,135" stroke="#2563EB" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M140,130 Q150,120 145,140 Q135,135 120,135" stroke="#2563EB" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <!-- Stars in background -->
+  <polygon points="30,30 33,40 43,40 35,46 38,56 30,50 22,56 25,46 17,40 27,40" fill="#F59E0B" opacity="0.9"/>
+  <polygon points="170,40 172,48 180,48 174,53 176,61 170,56 164,61 166,53 160,48 168,48" fill="#F59E0B" opacity="0.7"/>
+  <polygon points="155,20 157,26 163,26 158,30 160,36 155,32 150,36 152,30 147,26 153,26" fill="#F59E0B" opacity="0.5"/>
+</svg>

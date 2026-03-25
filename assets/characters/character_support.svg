@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Background -->
+  <circle cx="100" cy="100" r="95" fill="#16A34A" opacity="0.2"/>
+  <!-- Body -->
+  <rect x="65" y="112" width="70" height="65" rx="8" fill="#16A34A"/>
+  <!-- Head -->
+  <circle cx="100" cy="80" r="28" fill="#F3D9B1"/>
+  <!-- Hair -->
+  <path d="M74,75 Q100,52 126,75 Q126,62 100,57 Q74,62 74,75Z" fill="#92400E"/>
+  <!-- Eyes: warm -->
+  <ellipse cx="89" cy="78" rx="4.5" ry="4" fill="#1F2937"/>
+  <ellipse cx="111" cy="78" rx="4.5" ry="4" fill="#1F2937"/>
+  <circle cx="90" cy="77" r="1.5" fill="white"/>
+  <circle cx="112" cy="77" r="1.5" fill="white"/>
+  <!-- Cheeks -->
+  <circle cx="82" cy="86" r="5" fill="#F9A8D4" opacity="0.6"/>
+  <circle cx="118" cy="86" r="5" fill="#F9A8D4" opacity="0.6"/>
+  <!-- Smile: warm open -->
+  <path d="M89,89 Q100,99 111,89" stroke="#C87941" stroke-width="2.5" fill="#FEF3C7" stroke-linecap="round"/>
+  <!-- Arms open wide -->
+  <line x1="65" y1="130" x2="30" y2="115" stroke="#16A34A" stroke-width="14" stroke-linecap="round"/>
+  <line x1="135" y1="130" x2="170" y2="115" stroke="#16A34A" stroke-width="14" stroke-linecap="round"/>
+  <!-- Small people silhouettes around -->
+  <circle cx="25" cy="108" r="8" fill="#16A34A" opacity="0.6"/>
+  <rect x="20" y="116" width="10" height="16" rx="3" fill="#16A34A" opacity="0.6"/>
+  <circle cx="175" cy="108" r="8" fill="#16A34A" opacity="0.6"/>
+  <rect x="170" y="116" width="10" height="16" rx="3" fill="#16A34A" opacity="0.6"/>
+  <!-- Heart on chest -->
+  <path d="M95,122 Q100,118 105,122 Q110,126 100,134 Q90,126 95,122Z" fill="#FFFFFF" opacity="0.8"/>
+</svg>

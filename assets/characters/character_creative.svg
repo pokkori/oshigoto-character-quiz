@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Background -->
+  <circle cx="100" cy="100" r="95" fill="#7C3AED" opacity="0.2"/>
+  <!-- Body -->
+  <rect x="65" y="112" width="70" height="65" rx="8" fill="#7C3AED"/>
+  <!-- Collar/scarf detail -->
+  <path d="M80,112 Q100,120 120,112" stroke="#A78BFA" stroke-width="4" fill="none"/>
+  <!-- Head -->
+  <circle cx="100" cy="80" r="28" fill="#F3D9B1"/>
+  <!-- Hair: creative/messy -->
+  <path d="M74,72 Q78,55 100,50 Q125,55 128,68 Q120,58 100,57 Q80,58 74,72Z" fill="#374151"/>
+  <path d="M74,72 Q70,62 76,58" stroke="#374151" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M126,68 Q130,58 125,54" stroke="#374151" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <!-- Eyes: bright/curious -->
+  <circle cx="88" cy="78" r="5" fill="#1F2937"/>
+  <circle cx="112" cy="78" r="5" fill="#1F2937"/>
+  <circle cx="89.5" cy="76.5" r="2" fill="white"/>
+  <circle cx="113.5" cy="76.5" r="2" fill="white"/>
+  <!-- Smile: excited -->
+  <path d="M88,90 Q100,100 112,90" stroke="#C87941" stroke-width="2.5" fill="#FEF3C7" stroke-linecap="round"/>
+  <!-- Lightbulb in hand -->
+  <line x1="60" y1="130" x2="40" y2="100" stroke="#7C3AED" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="35" cy="92" r="12" fill="#FCD34D" opacity="0.9"/>
+  <rect x="30" y="102" width="10" height="6" rx="2" fill="#D97706"/>
+  <!-- Idea stars -->
+  <polygon points="165,40 167,48 175,48 169,53 171,61 165,56 159,61 161,53 155,48 163,48" fill="#F59E0B" opacity="0.9"/>
+  <circle cx="25" cy="50" r="5" fill="#A78BFA" opacity="0.8"/>
+  <circle cx="170" cy="70" r="4" fill="#A78BFA" opacity="0.6"/>
+  <circle cx="155" cy="30" r="3" fill="#F59E0B" opacity="0.7"/>
+  <!-- Other arm -->
+  <line x1="140" y1="130" x2="155" y2="150" stroke="#7C3AED" stroke-width="14" stroke-linecap="round"/>
+</svg>
